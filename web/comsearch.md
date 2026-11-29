@@ -70,7 +70,7 @@ The implementation reproduces the paper's counting decomposition:
 - Two recursively defined families, `sa` and `sc`, represent the additive and multiplicative outermost structures.
 - `p2m1[g] = 2^g - 1` accounts for the number of nonempty subsets of a group of g subexpressions.
 - `tryIndex` enumerates partitions of n into g parts, corresponding to the construction of sets of subexpressions.
-- The final expression, (2sc-sc_1+2sa-sa_1), implements the paper's (S=T-U) construction: counting expressions under an expanded set of sign conventions and subtracting the invalid all-negative forms.
+- The final expression, $2sc-sc_1+2sa-sa_1$, implements the paper's $S=T-U$ construction: counting expressions under an expanded set of sign conventions and subtracting the invalid all-negative forms.
 
 This provides an independent mathematical verification mechanism for the expression generator.
 
@@ -108,7 +108,7 @@ and
 8\times 3+(3-3)  
 ]
 
-Both expressions have the same underlying numerical core, (8\times3), but incorporate the remaining inputs through different constructions of one and zero.
+Both expressions have the same underlying numerical core, $8\times 3$, but incorporate the remaining inputs through different constructions of one and zero.
 
 These expressions are not equivalent under the original structural enumeration rules, because the subexpressions (3/3) and (3-3) are not algebraically interchangeable as symbolic expressions.
 
@@ -185,7 +185,7 @@ The cost of an expression is the sum of its individual operation costs, with a m
 
 Each distinct identity key contributes its cheapest expression cost.
 
-If the resulting solution strategies have costs (d_1,d_2,\ldots,d_n), the overall difficulty is calculated using a parallel-sum relationship:
+If the resulting solution strategies have costs $d_1,d_2,\ldots,d_n$, the overall difficulty is calculated using a parallel-sum relationship:
 
 [  
 \frac{1}{D}=\sum_{i=1}^{n}\frac{1}{d_i}  
@@ -211,7 +211,7 @@ w(k)=1+\frac{1}{k}
 
 The sum of these weights scales the aggregate difficulty.
 
-For example, four distinct inputs produce a multiplier of 4, whereas four copies of the same input produce a multiplier of (5/4).
+For example, four distinct inputs produce a multiplier of 4, whereas four copies of the same input produce a multiplier of $\frac{5}{4}$.
 
 This models the difference between puzzles with distinct numbers and those with repeated values, which can have substantially different combinatorial structures.
 
