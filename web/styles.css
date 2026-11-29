@@ -511,9 +511,16 @@ button.stop:disabled {
   cursor: not-allowed;
 }
 
-.explain-body .md-math {
-  font-family: var(--mono);
-  font-size: 0.92rem;
+.explain-body .katex {
+  color: var(--text);
+  font-size: 1.08em;
+}
+
+.explain-body .katex-display {
+  margin: 0.85rem 0 1.1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.35rem 0;
 }
 
 .row-2 {
