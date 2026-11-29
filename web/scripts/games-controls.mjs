@@ -7,6 +7,7 @@ import {
   BANDS,
   DIFFICULTY_BOUNDS,
   bandForDifficulty,
+  deal24,
   dealCountdown,
   find24Puzzle,
   findCountdownPuzzle,
@@ -22,6 +23,12 @@ assert.equal(bandForDifficulty(DIFFICULTY_BOUNDS.mediumMax + 1e-9), "hard");
 assert.equal(bandForDifficulty(DIFFICULTY_BOUNDS.hardMax), "hard");
 assert.equal(bandForDifficulty(DIFFICULTY_BOUNDS.hardMax + 1e-9), "hardest");
 assert.deepEqual([...BANDS], ["easy", "medium", "hard", "hardest"]);
+
+const classic = deal24(() => 0);
+assert.deepEqual(classic, [1, 1, 1, 1]);
+const high = deal24(() => 0.999, { max: 13 });
+assert.deepEqual(high, [13, 13, 13, 13]);
+assert.throws(() => deal24(Math.random, { max: 0 }), /range/);
 
 for (let i = 0; i < 200; i++) {
   const dealt = dealCountdown();
@@ -83,6 +90,11 @@ for (const band of BANDS) {
   assert.ok(puzzle.solutions.every((solution) => solution.value === 24));
   console.log(`${band}: ${puzzle.values.join(", ")} → difficulty ${puzzle.difficulty.toFixed(2)} (${puzzle.countText} lines)`);
 }
+
+const wide = await find24Puzzle(solve, "easy", { max: 13, maxAttempts: 2000 });
+assert.ok(wide.values.every((value) => value >= 1 && value <= 13));
+assert.equal(wide.max, 13);
+console.log(`wide: ${wide.values.join(", ")} (max ${wide.max})`);
 
 const countdown = await findCountdownPuzzle(solve);
 assert.equal(countdown.values.length, 6);
