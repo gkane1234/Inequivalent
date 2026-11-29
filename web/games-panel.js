@@ -1,5 +1,5 @@
 import { formatDifficulty } from "./lib/difficulty.js";
-import { DIFFICULTY_BOUNDS, find24Puzzle, findCountdownPuzzle } from "./lib/games.js";
+import { DIFFICULTY_BOUNDS, GAME24_MAX, find24Puzzle, findCountdownPuzzle } from "./lib/games.js";
 import { wheelSvg } from "./lib/wheel.js";
 
 const BANDS = [
@@ -30,16 +30,22 @@ export function mountGames(engine) {
     <div class="game-block">
       <h3>24 game</h3>
       <p>
-        Four numbers from 1 to 9. The goal is 24, and each number is used once.
-        The card shows all four numbers upright. Corner dots mark the band: one white dot
-        is easy, two red dots are medium, three yellow dots are hard, and four green dots
-        are hardest. Those bands follow arithmetic difficulty from the Java 1–13 board
-        sweep (easy ≤ ${DIFFICULTY_BOUNDS.easyMax.toFixed(2)}, medium ≤
+        Four numbers from 1 through the max below (classic cards stop at 9). The goal is 24,
+        and each number is used once. The card shows all four numbers upright. Corner dots mark
+        the band: one white dot is easy, two red dots are medium, three yellow dots are hard,
+        and four green dots are hardest. Those bands follow arithmetic difficulty from the Java
+        1–13 board sweep (easy ≤ ${DIFFICULTY_BOUNDS.easyMax.toFixed(2)}, medium ≤
         ${DIFFICULTY_BOUNDS.mediumMax.toFixed(2)}, hard ≤ ${DIFFICULTY_BOUNDS.hardMax.toFixed(2)},
         hardest above that). Lower is easier. Lines that only move a 0 or a 1 count as one
         idea, and repeated numbers make it lower.
       </p>
       <div class="modes" id="game24Bands" role="group" aria-label="24 game difficulty"></div>
+      <div class="toolbar game24-range">
+        <label class="field">
+          Max value
+          <input id="game24Max" type="text" inputmode="numeric" value="${GAME24_MAX}" autocomplete="off" />
+        </label>
+      </div>
       <div class="actions">
         <button type="button" class="primary" id="game24Deal">New puzzle</button>
         <button type="button" class="ghost" id="game24Reveal" disabled>Reveal answer</button>
@@ -72,6 +78,7 @@ export function mountGames(engine) {
   const els = {
     engine: host.querySelector("#gamesEngine"),
     bands: host.querySelector("#game24Bands"),
+    max24: host.querySelector("#game24Max"),
     deal24: host.querySelector("#game24Deal"),
     reveal24: host.querySelector("#game24Reveal"),
     status24: host.querySelector("#game24Status"),
@@ -130,9 +137,10 @@ export function mountGames(engine) {
     els.reveal24.disabled = busy || !puzzle24;
     els.revealCount.disabled = busy || !puzzleCount;
     for (const button of els.bands.querySelectorAll("button")) button.disabled = busy;
+    els.max24.disabled = busy;
     if (!puzzle24 && !busy) {
       els.status24.textContent = ready24
-        ? "Choose a difficulty, then deal a puzzle."
+        ? "Choose a difficulty and max value, then deal a puzzle."
         : "Waiting until 4-number expressions are ready.";
     }
     if (!puzzleCount && !busy) {
@@ -142,7 +150,22 @@ export function mountGames(engine) {
     }
   }
 
+  function readMax24() {
+    const max = Number(els.max24.value.trim());
+    if (!Number.isInteger(max) || max < 1) {
+      throw new Error("Max value must be an integer ≥ 1.");
+    }
+    return max;
+  }
+
   els.deal24.addEventListener("click", async () => {
+    let max;
+    try {
+      max = readMax24();
+    } catch (err) {
+      els.status24.textContent = err.message;
+      return;
+    }
     busy = true;
     puzzle24 = null;
     els.answer24.classList.add("hidden");
@@ -151,13 +174,14 @@ export function mountGames(engine) {
     refresh();
     try {
       puzzle24 = await find24Puzzle(engine.solve, band, {
+        max,
         onAttempt({ attempt, values }) {
-          els.status24.textContent = `Looking for a ${band} board… try ${attempt}: ${values.join(", ")}`;
+          els.status24.textContent = `Looking for a ${band} board (1–${max})… try ${attempt}: ${values.join(", ")}`;
         },
       });
       els.wheel24.innerHTML = wheelSvg(puzzle24.values, puzzle24.band);
       els.status24.textContent = withDifficulty(
-        `${labelOf(puzzle24.band)} board. ${solutionPhrase(puzzle24.countText)} after dedupe.`,
+        `${labelOf(puzzle24.band)} board from 1–${max}. ${solutionPhrase(puzzle24.countText)} after dedupe.`,
         puzzle24
       );
     } catch (err) {

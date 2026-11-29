@@ -40,9 +40,23 @@ export function matchesBand(difficulty, band, bounds = DIFFICULTY_BOUNDS) {
   return bandForDifficulty(difficulty, bounds) === band;
 }
 
-export function deal24(random = Math.random) {
+export const GAME24_MIN = 1;
+export const GAME24_MAX = 9;
+
+/**
+ * Four integers drawn independently from {@code [min, max]} inclusive.
+ * @param {() => number} [random]
+ * @param {{ min?: number, max?: number }} [options]
+ */
+export function deal24(random = Math.random, options = {}) {
+  const min = options.min ?? GAME24_MIN;
+  const max = options.max ?? GAME24_MAX;
+  if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max < min) {
+    throw new Error("24-game range must be integers with 1 ≤ min ≤ max");
+  }
+  const span = max - min + 1;
   const values = [];
-  for (let i = 0; i < 4; i++) values.push(1 + Math.floor(random() * 9));
+  for (let i = 0; i < 4; i++) values.push(min + Math.floor(random() * span));
   return values;
 }
 
@@ -75,8 +89,10 @@ export async function find24Puzzle(solve, band, options = {}) {
   if (!BANDS.includes(band)) throw new Error(`Unknown difficulty ${band}`);
   const bounds = options.bounds ?? DIFFICULTY_BOUNDS;
   const maxAttempts = options.maxAttempts ?? 800;
+  const min = options.min ?? GAME24_MIN;
+  const max = options.max ?? GAME24_MAX;
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    const values = deal24(options.random);
+    const values = deal24(options.random, { min, max });
     options.onAttempt?.({ attempt, maxAttempts, values, goal: GAME24_GOAL });
     const solutions = await solve(values, GAME24_GOAL, Number.POSITIVE_INFINITY);
     const difficulty = solutions.difficulty;
@@ -90,6 +106,8 @@ export async function find24Puzzle(solve, band, options = {}) {
         attempts: attempt,
         difficulty,
         ideaCount: solutions.ideaCount,
+        min,
+        max,
       };
     }
   }
