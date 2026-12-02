@@ -16,10 +16,9 @@ This provided a probabilistic method for detecting algebraic equivalence without
 
 I subsequently developed a dynamic construction approach to reduce the candidate search space itself. Let $f(x_1,\ldots,x_n)$ represent the set of inequivalent expressions using a given set of n variables. I defined an operator $\oplus$ that combines two expression sets by applying all six possible binary operations between their elements:
 
-[  
-f(X)\oplus f(Y)=  
-{a+b,\ a-b,\ b-a,\ ab,\ a/b,\ b/a}  
-]
+$$
+f(X) \oplus f(Y) = \{a+b,\; a-b,\; b-a,\; ab,\; a/b,\; b/a\}
+$$
 
 where $a\in f(X)$ and $b\in f(Y)$.
 

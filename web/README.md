@@ -1,24 +1,16 @@
-# Browser solver (n ≤ 6)
+# Browser Solver (`web/`)
 
-Static web UI that generates inequivalent expressions **in your browser** (Web Worker), caches them in IndexedDB, then solves puzzles locally.
+Zero-build ES-module web application deployed on Vercel at [inequivalent-web.vercel.app](https://inequivalent-web.vercel.app).
 
-## Run locally
+## Pages
+
+- **`comsearch.html`** *(served at `/` on Vercel)* — Streaming exact ComSearch DFS running inside a Web Worker (`comsearch-worker.js`) for up to $n = 8$ inputs with zero precomputation, plus interactive 24-game (SVG cards + calibrated difficulty bands) and Countdown puzzles and KaTeX-typeset notes (`comsearch.md`).
+- **`index.html`** — Earlier dynamic expression-list generator ($n \le 6$) cached in IndexedDB, plus an interactive $n = 3$ explorer listing all 68 inequivalent forms sorted by distance to the target.
+
+## Local Development & Tests
 
 ```bash
+# From repo root:
+node --test web/lib/*.test.js
 npx serve web -p 5173
 ```
-
-Open http://localhost:5173
-
-## Verify algorithm counts
-
-```bash
-node web/scripts/verify.mjs 5   # fast
-node web/scripts/verify.mjs 6   # ~20–40s
-```
-
-Expected OEIS A140606 counts: 1, 6, 68, 1170, 27142, 793002 for n=1…6.
-
-## Deploy
-
-Copy the `web/` folder to any static host (GitHub Pages, Netlify, your site). No backend required.

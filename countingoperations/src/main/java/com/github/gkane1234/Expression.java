@@ -123,8 +123,26 @@ public class Expression implements Serializable{
         return Math.round(nonRounded * factor) / factor;
     }
 
-    public boolean equals(Expression expression) {
-        return Arrays.equals(this.valueOrder, expression.valueOrder) && Arrays.equals(this.operations, expression.operations) && Arrays.equals(this.order, expression.order);
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof Expression)) {
+            return false;
+        }
+        Expression other = (Expression) obj;
+        return Arrays.equals(this.valueOrder, other.valueOrder)
+                && Arrays.equals(this.operations, other.operations)
+                && Arrays.equals(this.order, other.order);
+    }
+
+    @Override
+    public int hashCode() {
+        int result = Arrays.hashCode(this.valueOrder);
+        result = 31 * result + Arrays.hashCode(this.operations);
+        result = 31 * result + Arrays.hashCode(this.order);
+        return result;
     }
     /**
      * Pretty-print with only the parentheses required by operator precedence
@@ -207,48 +225,6 @@ public class Expression implements Serializable{
             }
             return !isLeft;
         }
-    }
-
-    /**
-        Creates an expression from a parenthetical string.
-        @param expression: the parenthetical string to convert.
-    */ 
-    public static Expression createExpressionFromString(String expression) {
-        
-        //TODO: implement this method
-        throw new UnsupportedOperationException("Not implemented");
-    }
-    /**
-        Creates all possible expressions made by combining two expressions.
-        @param expression1: the first expression to combine.
-        @param expression2: the second expression to combine.
-
-        Avoids returning expressions that are the same up to commutativity.
-    */
-    public static Expression[] createCombinedExpressions(Expression expression1, Expression expression2) {
-        
-        int index=0;
-        Expression[] toReturn = new Expression[Operation.getNumOperationOrderings()];
-        for (byte opCode=0;opCode<Operation.getOperations().length;opCode++) {
-            if (!Operation.getOperations()[opCode].isCommutative()) {
-                toReturn[index++]=combineExpressions(expression1, expression2, opCode);
-                toReturn[index++]=combineExpressions(expression2, expression1, opCode);
-            } else {
-                toReturn[index++]=combineExpressions(expression1, expression2, opCode);
-            }
-        }
-        return toReturn;
-    }
-
-    /**
-     *Combines two expressions.
-     *@param expr1: the first expression to combine.
-     *@param expr2: the second expression to combine.
-     *@param opCode: the operation to combine the expressions.
-     */
-
-    private static Expression combineExpressions(Expression expr1, Expression expr2, byte opCode) {
-        return combineWithOp(expr1, expr2, opCode);
     }
 
     /**

@@ -30,15 +30,20 @@ export function mountGames(engine) {
     <div class="game-block">
       <h3>24 game</h3>
       <p>
-        Four numbers from 1 through the max below (classic cards stop at 9). The goal is 24,
-        and each number is used once. The card shows all four numbers upright. Corner dots mark
-        the band: one white dot is easy, two red dots are medium, three yellow dots are hard,
-        and four green dots are hardest. Those bands follow arithmetic difficulty from the Java
-        1–13 board sweep (easy ≤ ${DIFFICULTY_BOUNDS.easyMax.toFixed(2)}, medium ≤
-        ${DIFFICULTY_BOUNDS.mediumMax.toFixed(2)}, hard ≤ ${DIFFICULTY_BOUNDS.hardMax.toFixed(2)},
-        hardest above that). Lower is easier. Lines that only move a 0 or a 1 count as one
-        idea, and repeated numbers make it lower.
+        Use all four numbers once with +, −, ×, ÷ to make 24. Corner dots mark difficulty:
+        1 white = easy, 2 red = medium, 3 yellow = hard, 4 green = hardest.
       </p>
+      <details class="game-details">
+        <summary>How difficulty is calibrated</summary>
+        <p>
+          Bands follow arithmetic difficulty from the Java 1–13 board sweep
+          (easy ≤ ${DIFFICULTY_BOUNDS.easyMax.toFixed(2)},
+          medium ≤ ${DIFFICULTY_BOUNDS.mediumMax.toFixed(2)},
+          hard ≤ ${DIFFICULTY_BOUNDS.hardMax.toFixed(2)}, hardest above that).
+          Lower is easier. Solutions that only differ by moving a 0 or 1 identity count as one
+          strategy, and repeated numbers lower the score.
+        </p>
+      </details>
       <div class="modes" id="game24Bands" role="group" aria-label="24 game difficulty"></div>
       <div class="toolbar game24-range">
         <label class="field">
@@ -58,12 +63,9 @@ export function mountGames(engine) {
     <div class="game-block">
       <h3>Countdown numbers</h3>
       <p>
-        The board has 24 cards. The top row is 25, 50, 75 and 100. The other three rows
-        hold six, seven and seven cards: two each of the integers from 1 to 10.
-        A contestant picks six cards, by a pattern, by how many to take from each row,
-        or by how many large numbers and small numbers. This deals six legal cards and a
-        three-digit target those six can make. Each number is used once. The status includes
-        the same arithmetic difficulty as the 24 game.
+        Deals six legal Countdown cards (from {25, 50, 75, 100} and two each of 1–10) plus a
+        solvable three-digit target. Use each number once; status reports the same arithmetic
+        difficulty score used in the 24 game.
       </p>
       <div class="actions">
         <button type="button" class="primary" id="countdownDeal">New puzzle</button>
@@ -91,7 +93,7 @@ export function mountGames(engine) {
     answerCount: host.querySelector("#countdownAnswer"),
   };
 
-  els.engine.textContent = `Both games use this page's ${engine.engineName} solver. Deduping is on for deals, and the 24-game bands use difficulty strata.`;
+  els.engine.textContent = `Powered by this page's ${engine.engineName} solver with repeated-number deduplication and calibrated difficulty bands.`;
 
   let band = "medium";
   let busy = false;

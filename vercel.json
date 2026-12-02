@@ -4,6 +4,12 @@
   "installCommand": "",
   "buildCommand": "",
   "outputDirectory": "web",
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/comsearch.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

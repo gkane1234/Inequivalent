@@ -1,31 +1,30 @@
-'''
-parentheses = [axbxcxd]
+"""
+Original exploratory Python prototype for enumerating inequivalent arithmetic
+expressions and exploring 24-game puzzles.
 
-123 --> ((axb)xc)xd
-132 --> (axb)x(cxd)
-213 --> (ax(bxc))xd
-231 --> ax((bxc)xd)
-312 --> (axb)x(cxd) -- same as 132
-321 --> ax(bx(cxd))
-
-
-5 ways to parenthesize 4 numbers. Given by permutations of 123 on the operations. One of the permutations is redundant.
-
-to find the set of all ways to do operations on the 4 numbers we take the number of permutations of the numbers, look at each way
-to order the operations, and each way to order the parentheses.
-
-'''
+Superseded by the Java ComSearch engine (`countingoperations/`) and the
+browser Web Worker implementation (`web/`). Kept for historical reference
+and prototype comparison.
+"""
 
 import itertools
+import operator
 import random
 import time
 import tkinter as tk
 from tkinter import messagebox
 
-class Operation:
-    def __init__(self, op, operation_function=None,commutative=False):
+_SAFE_OPS = {
+    "+": operator.add,
+    "-": operator.sub,
+    "*": operator.mul,
+    "/": operator.truediv,
+}
 
-        if op[0] == '!':
+
+class Operation:
+    def __init__(self, op, operation_function=None, commutative=False):
+        if op[0] == "!":
             non_commutative_flip = True
             op = op[1:]
         else:
@@ -33,10 +32,13 @@ class Operation:
         self.commutative = commutative
         self.op = op
         if operation_function is None:
+            if op not in _SAFE_OPS:
+                raise ValueError(f"Unsupported operation: {op}")
+            fn = _SAFE_OPS[op]
             if non_commutative_flip:
-                self.operation_function = lambda a, b: eval(f"{b}{op}{a}")
+                self.operation_function = lambda a, b, _fn=fn: _fn(b, a)
             else:
-                self.operation_function = lambda a, b: eval(f"{a}{op}{b}")
+                self.operation_function = lambda a, b, _fn=fn: _fn(a, b)
         else:
             self.operation_function = operation_function
         self.non_commutative_flip = non_commutative_flip
@@ -1210,81 +1212,29 @@ class Question:
     def set_solutions(self,solutions):
         self.solutions = solutions
     def get_solutions(self):
-        return ", ".join(str(self.solutions))
+        return ", ".join(str(sol) for sol in self.solutions)
+
     def __str__(self) -> str:
-        return "("+" ".join(f"{val:.3f}" for val in self.values)+")  "+str(len(self.get_solutions()))
-
-settings = Settings()
-start_time = time.time()
-solver = Solver(num_values = settings.num_values,rounding = settings.rounding, num_truncators=settings.num_truncators,rpn=True)
-
-questions = list(solver.generate_set_of_valid_questions(
-        num_questions=settings.num_questions,
-        value_range=(settings.min_value, settings.max_value),
-        solution_range=(settings.min_solutions, settings.max_solutions)
-    ))
-
-end_time = time.time()
-
-print(f"Number of expressions: {len(solver.expressions)}")
-print(f"Time taken: {end_time - start_time:.4f} seconds")
-
-print(questions)
-
-# Create the main window
-q = QuestionUI(questions)
-
-# Create the UI with the generated questions
-
-# Start the Tkinter event loop
+        return "(" + " ".join(f"{val:.3f}" for val in self.values) + ")  " + str(len(self.solutions))
 
 
-'''
-
-# Measure time for RPN expressions
-start_time = time.time()
-expression_power_set = ExpressionPowerSet(rpn=True, rounding=5, values=4)
-rpn_expressions = [str(expression) for expression in expression_power_set.get_expression_list()]
-rpn_time = time.time() - start_time
-
-print(f"Time taken for RPN expressions: {rpn_time:.4f} seconds")
-
-# Measure time for parenthetical expressions
-start_time = time.time()
-expression_power_set = ExpressionPowerSet(rpn=False, rounding=5, values=4)
-parenthetical_expressions = [str(expression) for expression in expression_power_set.get_expression_list()]
-parenthetical_time = time.time() - start_time
-
-
-print(f"Time taken for parenthetical expressions: {parenthetical_time:.4f} seconds")
-
-
-print(len(rpn_expressions),len(parenthetical_expressions))
-
-[67, 71, 19, 41]
-[41, 5, 53, 11]
-[5, 31, 47, 37]
-todo: double check rpn creates all possible expressions.
-look into making the checker faster
-consider using a database to store expressions to minize memory usage.
-1
-6
-68
-1170
-
-
-for n = 3
-dynamic programming would use 36*3=108 values
-
-we use: 6*16*2=192
-
-for n = 4
-dynamic programming would use 68*6*4+6*6*6*3= 2280
-
-
-we use 24*4^3*6 =9216
-
-in general we can find the dynamic programming using sum f(k)*f(n-k)*6*(n Choose k)  where f(k) is the number of distinct expressions with k numbers
-and the brute force is n!*4^n*(n-1)!
-
-'''
+if __name__ == "__main__":
+    settings = Settings()
+    start_time = time.time()
+    solver = Solver(
+        num_values=settings.num_values,
+        rounding=settings.rounding,
+        num_truncators=settings.num_truncators,
+        rpn=True,
+    )
+    questions = list(
+        solver.generate_set_of_valid_questions(
+            num_questions=settings.num_questions,
+            value_range=(settings.min_value, settings.max_value),
+            solution_range=(settings.min_solutions, settings.max_solutions),
+        )
+    )
+    end_time = time.time()
+    print(f"Number of expressions: {len(solver.expressions)}")
+    print(f"Time taken: {end_time - start_time:.4f} seconds")
+    q = QuestionUI(questions)

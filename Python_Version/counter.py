@@ -108,15 +108,21 @@ def count(n):
     sum_val = 2 * sc[n] - sc1[n] + 2 * sa[n] - sa1[n]
     return sum_val
 
-# Main execution function
 def run():
-    print('h')
     print(1)
     for i in range(2, n + 1):
-        print(count(i),sc[i], sc1[i], sa[i], sa1[i],ind[0:i+1])
-    print()
+        print(count(i), sc[i], sc1[i], sa[i], sa1[i], ind[0 : i + 1])
 
-# Run the program
+
 if __name__ == "__main__":
+    if len(sys.argv) > 1:
+        n = int(sys.argv[1])
+        sc = [0] * (n + 1)
+        sa = [0] * (n + 1)
+        sc1 = [0] * (n + 1)
+        sa1 = [0] * (n + 1)
+        fact = [0] * (n + 1)
+        p2m1 = [0] * (n + 1)
+        ind = [0] * (n + 1)
     init()
     run()

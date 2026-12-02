@@ -17,18 +17,21 @@
   <body>
     <div class="shell">
       <nav class="solver-tabs" aria-label="Solvers">
-        <a href="./comsearch.html" aria-current="page">ComSearch</a>
-        <a href="./index.html">Expression list</a>
+        <a href="./comsearch.html" aria-current="page">ComSearch (streaming, n ≤ 8)</a>
+        <a href="./index.html">Expression list (cached, n ≤ 6)</a>
       </nav>
       <header class="hero">
         <h1>ComSearch Solver</h1>
         <p>
-          Walks inequivalent expressions with the
+          Solves 24-game, Countdown, and general target-number puzzles by streaming algebraically
+          inequivalent expressions with the
           <a href="https://arxiv.org/pdf/2210.07017" target="_blank" rel="noopener noreferrer"
-            >comsearch</a
+            >ComSearch</a
           >
-          algorithm and checks them against your goal. Nothing is stored ahead of time. The search
-          stops at the max solution count, or when you press Stop.
+          algorithm—no precomputed expression table required.
+          <a href="https://github.com/gkane1234/Inequivalent" target="_blank" rel="noopener noreferrer"
+            >View source on GitHub</a
+          >.
         </p>
       </header>
 

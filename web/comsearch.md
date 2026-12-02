@@ -34,8 +34,8 @@ The generator recursively partitions the input variables into groups and constru
 The implementation uses several structural constraints to avoid redundant generation:
 
 - `UnorderedPartition` enumerates the partitions of the input variables into groups.
-- Additive groups use a (2^{g-1}) subset mask, accounting for the different sign assignments while fixing an overall sign convention.
-- Multiplicative groups use (2^g-1) possible nonempty subset assignments.
+- Additive groups use a $2^{g-1}$ subset mask, accounting for the different sign assignments while fixing an overall sign convention.
+- Multiplicative groups use $2^g - 1$ possible nonempty subset assignments.
 - Expressions containing subtraction are also emitted in their algebraic opposite, ensuring that the search accounts for both signs without redundantly generating equivalent structures.
 - The generator passes expressions to a consumer as they are constructed, rather than materializing the entire expression space in memory.
 
@@ -53,13 +53,13 @@ The search does not require a precomputed database of expressions. It can termin
 
 A second major component of the project is independently reproducing the mathematical counting results used to validate the enumeration algorithm.
 
-Appendix A of the ComSearch paper derives an exponential generating function (EGF) for counting inequivalent expressions involving n labeled variables.
+Appendix A of the ComSearch paper derives an exponential generating function (EGF) for counting inequivalent expressions involving $n$ labeled variables.
 
 An exponential generating function encodes a sequence of combinatorial counts as the coefficients of a power series:
 
-[  
-F(z)=\sum_{n\geq 0}a_n\frac{z^n}{n!}  
-]
+$$
+F(z) = \sum_{n \geq 0} a_n \frac{z^n}{n!}
+$$
 
 The paper constructs two families of expressions, corresponding to the two possible outermost operation classes, and derives their generating functions using combinatorial set constructions.
 
@@ -68,9 +68,9 @@ I independently implemented the counting algorithm in both Java (`Counter.java`)
 The implementation reproduces the paper's counting decomposition:
 
 - Two recursively defined families, `sa` and `sc`, represent the additive and multiplicative outermost structures.
-- `p2m1[g] = 2^g - 1` accounts for the number of nonempty subsets of a group of g subexpressions.
-- `tryIndex` enumerates partitions of n into g parts, corresponding to the construction of sets of subexpressions.
-- The final expression, $2sc-sc_1+2sa-sa_1$, implements the paper's $S=T-U$ construction: counting expressions under an expanded set of sign conventions and subtracting the invalid all-negative forms.
+- `p2m1[g] = 2^g - 1` accounts for the number of nonempty subsets of a group of $g$ subexpressions.
+- `tryIndex` enumerates partitions of $n$ into $g$ parts, corresponding to the construction of sets of subexpressions.
+- The final expression, $2sc - sc_1 + 2sa - sa_1$, implements the paper's $S = T - U$ construction: counting expressions under an expanded set of sign conventions and subtracting the invalid all-negative forms.
 
 This provides an independent mathematical verification mechanism for the expression generator.
 
@@ -85,8 +85,9 @@ The reproduced sequence is:
 | 5                | 27,142                   |
 | 6                | 793,002                  |
 | 7                | 27,914,126               |
+| 8                | 1,150,212,810            |
 
-The Java generator is tested against the independent counter through four inputs. The browser implementation also checks generated expression counts through six inputs, while the counting implementation independently calculates the seventh value.
+The Java generator is tested against the independent counter through four inputs. The browser implementation also checks generated expression counts through six inputs, while the counting implementation independently calculates larger terms.
 
 An important distinction is that matching the total number of expressions validates the size of the generated set, but does not by itself prove that every individual expression is the correct representative of its equivalence class. This distinction is important when evaluating combinatorial enumeration algorithms.
 
@@ -98,19 +99,19 @@ I extended this analysis to identify another class of redundancies that only bec
 
 For example, consider:
 
-[  
-8\times 3\times(3/3)  
-]
+$$
+8 \times 3 \times (3/3)
+$$
 
 and
 
-[  
-8\times 3+(3-3)  
-]
+$$
+8 \times 3 + (3 - 3)
+$$
 
-Both expressions have the same underlying numerical core, $8\times 3$, but incorporate the remaining inputs through different constructions of one and zero.
+Both expressions have the same underlying numerical core, $8 \times 3$, but incorporate the remaining inputs through different constructions of one and zero.
 
-These expressions are not equivalent under the original structural enumeration rules, because the subexpressions (3/3) and (3-3) are not algebraically interchangeable as symbolic expressions.
+These expressions are not equivalent under the original structural enumeration rules, because the subexpressions $(3/3)$ and $(3-3)$ are not algebraically interchangeable as symbolic expressions.
 
 I implemented a separate identity-detection algorithm in Java (`IdentityDedupe`) and JavaScript (`identity-dedupe.js`) to identify this additional class of solution equivalences.
 
@@ -118,25 +119,13 @@ I implemented a separate identity-detection algorithm in Java (`IdentityDedupe`)
 
 The algorithm traverses the expression using the same RPN evaluation process used by the solver, maintaining additional metadata alongside numerical values.
 
-When an operand evaluates to zero or one, it is marked. This includes both original input values and intermediate results, such as (3/3=1).
+When an operand evaluates to zero or one, it is marked. This includes both original input values and intermediate results, such as $3/3 = 1$.
 
 The algorithm propagates or removes these marks according to the identity operations:
 
-[  
-x\times1=x  
-]
-
-[  
-x/1=x  
-]
-
-[  
-x+0=x  
-]
-
-[  
-x-0=x  
-]
+$$
+x \times 1 = x, \qquad x / 1 = x, \qquad x + 0 = x, \qquad x - 0 = x
+$$
 
 When a zero or one is used in an operation that does not preserve its identity, the mark is cleared and the corresponding subtree becomes part of the expression's core.
 
@@ -163,17 +152,17 @@ Rather than simply counting the number of expressions that reach the target, the
 
 Each arithmetic operation incurs a cost based on the operands and result.
 
-Values are represented as reduced fractions (p/q). The magnitude component is based on:
+Values are represented as reduced fractions $p/q$. The magnitude component is based on:
 
-[  
-\ln(1+|p|)  
-]
+$$
+\ln(1 + |p|)
+$$
 
 The denominator incurs an additional cost:
 
-[  
-2.5\ln(q)  
-]
+$$
+2.5 \ln(q)
+$$
 
 The algorithm distinguishes between input values, intermediate values, and final results. Input numbers and the final result receive half weight on the logarithmic magnitude term, while intermediate results receive full weight when used in subsequent operations.
 
@@ -185,17 +174,11 @@ The cost of an expression is the sum of its individual operation costs, with a m
 
 Each distinct identity key contributes its cheapest expression cost.
 
-If the resulting solution strategies have costs $d_1,d_2,\ldots,d_n$, the overall difficulty is calculated using a parallel-sum relationship:
+If the resulting solution strategies have costs $d_1, d_2, \ldots, d_n$, the overall difficulty is calculated using a parallel-sum relationship:
 
-[  
-\frac{1}{D}=\sum_{i=1}^{n}\frac{1}{d_i}  
-]
-
-Equivalently:
-
-[  
-D=\left(\sum_{i=1}^{n}\frac{1}{d_i}\right)^{-1}  
-]
+$$
+D = \left(\sum_{i=1}^{n} \frac{1}{d_i}\right)^{-1}
+$$
 
 This construction means that multiple independent ways of reaching the target reduce the overall difficulty. A puzzle with one solution has a difficulty equal to that solution's cost, while additional solution strategies lower the aggregate score.
 
@@ -203,15 +186,13 @@ This construction means that multiple independent ways of reaching the target re
 
 The algorithm also adjusts difficulty based on the frequency of repeated input numbers.
 
-A number appearing once receives a weight of 1. A number appearing k times receives a weight of:
+A number appearing once receives a weight of 1. A number appearing $k$ times receives a weight of:
 
-[  
-w(k)=1+\frac{1}{k}  
-]
+$$
+w(k) = 1 + \frac{1}{k}
+$$
 
-The sum of these weights scales the aggregate difficulty.
-
-For example, four distinct inputs produce a multiplier of 4, whereas four copies of the same input produce a multiplier of $\frac{5}{4}$.
+The sum of these weights scales the aggregate difficulty. For example, four distinct inputs produce a multiplier of $4$, whereas four copies of the same input produce a multiplier of $\frac{5}{4}$.
 
 This models the difference between puzzles with distinct numbers and those with repeated values, which can have substantially different combinatorial structures.
 
@@ -231,37 +212,29 @@ The project includes implementations across Java, Python, and JavaScript, allowi
 - `ComSearchExplorer`: Swing-based interface.
 - `ComSearchSolverTest`: Tests the generator against the independent counting implementation.
 
+**JavaScript (Browser / Web Workers)**
+
+- `comsearch.js` & `comsearch-worker.js`: Streaming browser ComSearch engine (up to $n = 8$).
+- `expression-dynamic.js`: Earlier dynamic expression-list generator with IndexedDB binary caching ($n \le 6$).
+- `counter.js`: Stored combinatorial reference counts.
+- `identity-dedupe.js`: Value-dependent zero/one identity detection.
+- `difficulty.js`: Browser implementation of the rational difficulty model.
+
 **Python**
 
 - `counter.py`: Independent implementation of the OEIS A140606 recurrence.
-- `operation_counting.py`: Expression generation and operation-counting experiments.
-- `ExpressionPowerSet`: Generates expressions individually for analysis.
+- `operation_counting.py`: Original exploratory prototype for expression generation.
 
-**JavaScript**
-
-- `expression-dynamic.js`: Browser-based expression generation.
-- `counter.js`: Stored combinatorial reference counts.
-- `identity-dedupe.js`: Additional identity detection.
-- `difficulty.js`: Browser implementation of the difficulty model.
-
-An additional part of the research involved comparing different approaches to duplicate elimination. In particular, the Python implementations that generate candidate expressions through permutations, operation combinations, and parenthesizations use numerical evaluation and a `seen` set to remove duplicates afterward. This differs from the Java ComSearch generator, which eliminates structural duplicates before constructing the full expression.
-
-The browser's earlier dynamic generator also uses random truncators to filter duplicate expressions. Experimental analysis showed that using too few truncators can inadvertently discard valid expressions, including approximately 30 of the 27,914,126 expressions at seven inputs when only 10 truncators are used. This illustrates the importance of distinguishing between a heuristic filter and an exhaustive enumeration algorithm.
+An additional part of the research involved comparing different approaches to duplicate elimination. The earlier stochastic dynamic generator used random float truncators to filter duplicate expressions; experimental analysis showed that using only 10 truncators can inadvertently discard ~30 of the 27,914,126 expressions at $n = 7$, illustrating the advantage of exact structural enumeration in ComSearch.
 
 ## Research Context and Further Work
 
 This project recreates and extends the expression-enumeration and counting components of ComSearch, rather than the paper's complete math-word-problem-solving pipeline.
 
-The original paper uses the generated equations to identify candidate mathematical explanations for numerical word problems. Even after eliminating algebraically equivalent expressions, multiple inequivalent equations can evaluate to the same answer. This is the paper's *false-matching problem*: numerical agreement does not necessarily imply that an equation represents the intended reasoning.
-
-The paper addresses this through a ranking model that selects among candidate equations. My implementation focuses on the underlying combinatorial search, expression analysis, and quantitative evaluation rather than the machine-learning ranking component.
-
-A natural next step would be to investigate the paper's false-matching problem directly: developing methods to distinguish equations that merely produce the correct numerical answer from those that represent the intended mathematical reasoning.
+The original paper uses the generated equations to identify candidate mathematical explanations for numerical word problems. Even after eliminating algebraically equivalent expressions, multiple inequivalent equations can evaluate to the same answer (*false matching*). A natural next step is investigating ranking and structural features that distinguish coincidental numerical hits from intended mathematical reasoning.
 
 ## References
 
 - [ComSearch: Equation Searching with Combinatorial Strategy for Solving Math Word Problems with Weak Supervision](https://arxiv.org/abs/2210.07017) — Liu, Guan, Shen, Cheng, and Kurohashi.
 - [OEIS A140606](https://oeis.org/A140606) — Counting sequence and recurrence implementation.
 - [Counting Inequivalent Expressions over the Four Standard Operations with Additive Inversion](https://arxiv.org/abs/2405.13928) — Related work on extending the counting problem.
-
-**Technologies and Concepts:** Java, Python, JavaScript, combinatorics, exponential generating functions, recurrence relations, depth-first search, combinatorial partitions, expression trees, reverse Polish notation, algebraic equivalence, algorithm validation, and mathematical optimization.

@@ -23,7 +23,8 @@ test("the ComSearch notes typeset every display block", () => {
   const source = readFileSync(new URL("../comsearch.md", import.meta.url), "utf8");
   const html = renderMarkdown(source);
   const displays = html.match(/katex-display/g) ?? [];
-  assert.equal(displays.length, 12);
+  assert.equal(displays.length, 8);
   assert.doesNotMatch(html, /\\frac\{z\^n\}/);
+  assert.doesNotMatch(html, /\(2\^\{g-1\}\)/);
   assert.doesNotMatch(html, /class="md-math"/);
 });

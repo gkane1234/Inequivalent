@@ -23,13 +23,14 @@ public class Counter {
     public static BigInteger run(int num) {
         n = num;
         init(num);
-        if (num==1) {
+        if (num == 1) {
             return BigInteger.ONE;
         }
+        BigInteger result = BigInteger.ZERO;
         for (int i = 2; i <= num; i++) {
-            count(i);
+            result = count(i);
         }
-        return count(num);
+        return result;
     }
 
     private static BigInteger count(int n) {

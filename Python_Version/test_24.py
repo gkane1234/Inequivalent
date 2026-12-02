@@ -1,5 +1,5 @@
 import unittest
-from counting_operations.Python_Version.operation_counting import *
+from operation_counting import Expression, Operation
 
 class TestExpression(unittest.TestCase):
     def test_convert_to_parenthetical(self):
@@ -14,4 +14,6 @@ class TestExpression(unittest.TestCase):
         self.assertEqual(Expression.convert_to_parenthetical(Expression((20,4,2,Operation('-'),Operation("/"),3,Operation("+")), rpn=True)), Expression("((20/(4-2))+3)"))
         self.assertEqual(Expression.convert_to_parenthetical(Expression((1,2,3,4,5,Operation("+"),Operation('-'),Operation("*"),Operation("/")), rpn=True)), Expression("(((1+2)-3)*(4/5))"))
 
-TestExpression().test_convert_to_parenthetical()
+
+if __name__ == "__main__":
+    unittest.main()

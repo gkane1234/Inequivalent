@@ -90,7 +90,7 @@ export async function initExplainDemo() {
       list.appendChild(li);
     }
 
-    meta.textContent = `Matches: ${matches} of ${TOTAL} (sorted by distance to goal)`;
+    meta.textContent = `Matches: ${matches} of ${rows.length} unique forms (sorted by distance to goal)`;
   }
 
   for (const el of [inputA, inputB, inputC, inputGoal]) {
