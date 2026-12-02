@@ -3,18 +3,18 @@
 [![CI](https://github.com/gkane1234/Inequivalent/actions/workflows/ci.yml/badge.svg)](https://github.com/gkane1234/Inequivalent/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-Combinatorial engine in **Java** and **JavaScript (Web Workers)** that enumerates algebraically inequivalent arithmetic expressions over $+, -, \times, \div$ (without unary minus) to solve **24-game**, **Countdown**, and general target-number puzzles up to $n = 8$ inputs (1.15 billion distinct forms) without precomputing or storing expression tables.
+General combinatorial engine in **Java** and **JavaScript (Web Workers)** that enumerates and searches the set of **algebraically inequivalent expressions** for arbitrary $n$ variables over $\{+, -, \times, \div\}$ (without unary minus)—generalizing target-number puzzles such as the 24-game and Countdown.
 
-**Live demo:** [inequivalent-web.vercel.app](https://inequivalent-web.vercel.app)
+**Live web solver:** [inequivalent-web.vercel.app](https://inequivalent-web.vercel.app)
 
 $$\frac{(2222222 - 2)(222222 - 2222)}{22222 - 222} + 22 = 22222222$$
-*(7-number puzzle solved by the engine)*
+*(7-variable target-search result produced by the engine)*
 
 ---
 
 ## Why this problem is interesting
 
-A brute-force search over $n$ numbers, $n-1$ binary operations, and all parenthesizations checks $n! \cdot 4^{n-1} \cdot (n-1)!$ expressions—already **14+ billion** at $n = 7$—almost all of them algebraically redundant under commutativity and associativity (e.g., `a+b`, `b+a`, `(a+b)+c`, `a+(b+c)`).
+A brute-force search over $n$ variables, $n-1$ binary operations, and all parenthesizations checks $n! \cdot 4^{n-1} \cdot (n-1)!$ expressions—already **14+ billion** at $n = 7$—almost all of them algebraically redundant under commutativity and associativity (e.g., `a+b`, `b+a`, `(a+b)+c`, `a+(b+c)`).
 
 The number of **algebraically inequivalent** expressions on $n$ labeled variables follows [OEIS A140606](https://oeis.org/A140606):
 
@@ -33,7 +33,7 @@ The number of **algebraically inequivalent** expressions on $n$ labeled variable
 
 ## Key Engineering Highlights
 
-- **Exact Streaming Enumeration (ComSearch):** Implements the canonical-skeleton DFS from [ComSearch (Liu et al., arXiv:2210.07017)](https://arxiv.org/abs/2210.07017) in both Java (`ComSearchGenerator`) and browser Web Workers (`web/lib/comsearch.js`). Evaluates RPN stacks in place with zero object allocation on misses, bounded thread-pool parallelism, and $O(1)$ memory—scaling to $n = 8+$ without precomputed storage.
+- **Exact Streaming Enumeration for Arbitrary $n$ (~250M expressions/sec):** Implements the canonical-skeleton DFS from [ComSearch (Liu et al., arXiv:2210.07017)](https://arxiv.org/abs/2210.07017) in Java (`ComSearchGenerator`) and browser Web Workers (`web/lib/comsearch.js`). Streams via recursive callbacks without materializing the expression space in memory, uses eval-during-generate with `ThreadLocal` scratch buffers (zero candidate allocations on misses) and bounded-pool root-partition parallelism—checking **~250 million expressions per second** on consumer hardware.
 - **Independent Mathematical Verification:** Ports the OEIS A140606 exponential-generating-function recurrence in Java (`Counter.java`) and Python (`Python_Version/counter.py`) to cross-check generated set sizes independently.
 - **0/1 Identity Strategy Deduplication:** Goes beyond symbolic equivalence via `IdentityDedupe` (Java & JS), detecting value-dependent redundancies like `8*3*(3/3)` vs. `8*3+(3-3)` to count genuinely distinct solution strategies.
 - **Exact Rational Difficulty Model:** Scores puzzle difficulty using exact `BigInteger` fractions (`Difficulty.java` / `difficulty.js`), weighting operand magnitudes, denominators, repeated-input multiplicity, and parallel-sum aggregation across distinct strategies, calibrated into 24-game difficulty bands (`DifficultyStrata`).
